@@ -7,13 +7,15 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test src/domain/*.test.ts"
+    "test": "tsx --test src/domain/*.test.ts",
+    "example-csv": "node scripts/example-payout-csv.mjs"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.9.19",
     "next": "16.2.12",
     "react": "19.2.4",
     "react-dom": "19.2.4",
+    "stripe": "^23.2.0",
     "zod": "^4.5.4"
   },
   "devDependencies": {

@@ -102,6 +102,18 @@ export function membershipCents(locationCount: number): number {
   return MEMBERSHIP_FIRST_CENTS + Math.max(0, locationCount - 1) * MEMBERSHIP_ADDITIONAL_CENTS;
 }
 
+export function membershipPlan(storeCount: number) {
+  const doors = Math.max(storeCount, 1);
+  const extra = Math.max(doors - 1, 0);
+  return {
+    doors,
+    extra,
+    firstCents: MEMBERSHIP_FIRST_CENTS,
+    additionalCents: MEMBERSHIP_ADDITIONAL_CENTS,
+    amountCents: membershipCents(doors),
+  };
+}
+
 export function disputeDaysLeft(iso?: string, now = Date.now()): number | undefined {
   if (!iso) {
     return undefined;

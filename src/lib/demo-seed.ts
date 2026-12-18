@@ -1,6 +1,6 @@
 import { runMatchingEngine } from "@/domain/engine";
 import { disputeSubject, supportEmailFor } from "@/domain/disputes";
-import { EMPTY_CONTACT, type Location, type Source, type Workspace } from "@/domain/types";
+import { EMPTY_BILLING, EMPTY_CONTACT, type Location, type Source, type Workspace } from "@/domain/types";
 
 function locationSources(locationId: string, extras: Partial<Source>[] = []): Source[] {
   return [
@@ -137,6 +137,7 @@ export function buildDemoWorkspace(ownerId = "demo"): Workspace {
     version: 2,
     ownerId,
     contact: EMPTY_CONTACT,
+    billing: EMPTY_BILLING,
     locations: [harbor, pine],
     sources: [...locationSources(harbor.id), ...locationSources(pine.id)],
     posOrders: [

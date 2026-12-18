@@ -111,6 +111,18 @@ export const workspaceSchema = z.object({
       email: z.string().default(""),
     })
     .default({ name: "", title: "", phone: "", email: "" }),
+  billing: z
+    .object({
+      stripeCustomerId: z.string().optional(),
+      stripeSubscriptionId: z.string().optional(),
+      status: z
+        .enum(["inactive", "incomplete", "trialing", "active", "past_due", "canceled"])
+        .default("inactive"),
+      storeCount: z.number().int().nonnegative().optional(),
+      recoveryBilledCents: z.number().int().nonnegative().optional(),
+    })
+    .optional()
+    .transform((value) => value ?? { status: "inactive" as const }),
   locations: z.array(
     z.object({
       id: z.string(),

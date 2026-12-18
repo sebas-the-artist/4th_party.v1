@@ -1,4 +1,8 @@
 import Link from "next/link";
+import {
+  openBillingPortalAction,
+  startMembershipCheckoutAction,
+} from "@/app/(dashboard)/dashboard/actions";
 import { recoveryTotals } from "@/domain/recovery";
 import {
   DISPUTE_WINDOW_DAYS,
@@ -9,18 +13,27 @@ import {
   recoveryFeeCents,
 } from "@/domain/setup";
 import { formatCents } from "@/domain/money";
+import { stripeEnabled, stripeTestMode } from "@/lib/config";
 import { getScopedWorkspace } from "@/lib/workspace";
 
-export default async function BillingPage() {
+export default async function BillingPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ checkout?: string }>;
+}) {
+  const params = await searchParams;
   const { workspace } = await getScopedWorkspace();
   const count = Math.max(
     workspace.locations.filter((location) => location.billingActive).length,
     workspace.locations.length,
+    1,
   );
   const { claimed, confirmed } = recoveryTotals(workspace.matches);
   const membership = membershipCents(count);
   const recoveryFee = recoveryFeeCents(confirmed);
   const estimated = membership + recoveryFee;
+  const billing = workspace.billing;
+  const live = billing?.status === "active" || billing?.status === "trialing";
 
   return (
     <section>
@@ -31,10 +44,23 @@ export default async function BillingPage() {
           <p className="page-header__text">
             First store {formatCents(MEMBERSHIP_FIRST_CENTS)} / month. Each extra
             store {formatCents(MEMBERSHIP_ADDITIONAL_CENTS)}. Plus {RECOVERY_FEE_BPS / 100}%
-            of recoveries a later payout file confirms. Stripe is not on yet.
+            of recoveries a later payout file confirms.
+            {stripeTestMode ? " Stripe is in test mode — use card 4242 4242 4242 4242." : null}
+            {!stripeEnabled ? " Add STRIPE_SECRET_KEY to turn the button on." : null}
           </p>
         </div>
       </header>
+
+      {params.checkout === "ok" ? (
+        <p className="win-note" role="status">
+          Checkout finished. Stripe will mark this account active after the webhook lands.
+        </p>
+      ) : null}
+      {params.checkout === "cancel" ? (
+        <p className="page-header__text" role="status">
+          Checkout canceled. Nothing was charged.
+        </p>
+      ) : null}
 
       <div className="metric-grid">
         <article className="metric-card">
@@ -46,74 +72,75 @@ export default async function BillingPage() {
           <p className="metric-card__value money">{formatCents(membership)}</p>
         </article>
         <article className="metric-card">
-          <p className="metric-card__label">Claimed by merchant</p>
-          <p className="metric-card__value money">{formatCents(claimed)}</p>
-        </article>
-        <article className="metric-card">
           <p className="metric-card__label">Confirmed · billable 10%</p>
           <p className="metric-card__value money">{formatCents(confirmed)}</p>
         </article>
+        <article className="metric-card">
+          <p className="metric-card__label">Stripe</p>
+          <p className="metric-card__value">{live ? "Active" : billing?.status ?? "Off"}</p>
+        </article>
       </div>
+
+      <article className="note-card section">
+        <p className="metric-card__label">Start membership</p>
+        <p className="page-header__text">
+          {count === 1
+            ? `${formatCents(MEMBERSHIP_FIRST_CENTS)} / month for the first store.`
+            : `${formatCents(membership)} / month for ${count} stores (${formatCents(MEMBERSHIP_FIRST_CENTS)} + ${count - 1} × ${formatCents(MEMBERSHIP_ADDITIONAL_CENTS)}).`}
+          {" "}
+          The 10% is scored here. It is not charged on this first checkout — membership is the floor.
+        </p>
+        {stripeEnabled ? (
+          <div className="page-header__actions">
+            <form action={startMembershipCheckoutAction}>
+              <button className="button button--primary" type="submit">
+                {live ? "Update membership in Stripe" : "Pay membership"}
+              </button>
+            </form>
+            {billing?.stripeCustomerId ? (
+              <form action={openBillingPortalAction}>
+                <button className="button button--ghost" type="submit">
+                  Manage card / cancel
+                </button>
+              </form>
+            ) : null}
+          </div>
+        ) : (
+          <p className="page-header__text">
+            Stripe keys are not on this environment. Add <code>STRIPE_SECRET_KEY</code> (test key
+            starts with <code>sk_test_</code>) locally and on Vercel, plus{" "}
+            <code>STRIPE_WEBHOOK_SECRET</code> after you add the webhook.
+          </p>
+        )}
+      </article>
 
       <article className="note-card section">
         <p className="metric-card__label">Franchise ladder</p>
         <p className="page-header__text">
           Store 1 is {formatCents(MEMBERSHIP_FIRST_CENTS)}. Store 2, 3, 12 are{" "}
-          {formatCents(MEMBERSHIP_ADDITIONAL_CENTS)} each. Adding locations should
-          feel cheaper per door, not like a tax. Recovery fee stays{" "}
-          {RECOVERY_FEE_BPS / 100}% of confirmed wins on every store.
-        </p>
-      </article>
-
-      <article className="note-card section">
-        <p className="metric-card__label">What they send vs what is live</p>
-        <p className="page-header__text">
-          <strong>Now, they send:</strong> the DoorDash / Uber / Grubhub payout
-          or adjustments CSV as soon as the portal has it — not “once a week.”
-          Platforms give about {DISPUTE_WINDOW_DAYS} days. Waiting for Sunday
-          burns seven of them. POS and bank files are optional.
-        </p>
-        <p className="page-header__text">
-          <strong>Now, we get live:</strong> nothing from the apps. No API
-          tokens yet. Email forward is not wired. If they do not upload, we do
-          not see the clawback.
-        </p>
-        <p className="page-header__text">
-          <strong>Next:</strong> auto-forward of “refund issued / adjustment”
-          mail so we see the take the same day. Then partner APIs (DoorDash,
-          Uber, Toast, Square) and Plaid for the deposit lump. Until those
-          exist, speed is “drop the file the morning it appears.”
+          {formatCents(MEMBERSHIP_ADDITIONAL_CENTS)} each. Recovery fee stays{" "}
+          {RECOVERY_FEE_BPS / 100}% of confirmed wins — billed later, not in this checkout.
         </p>
       </article>
 
       <article className="note-card section">
         <p className="metric-card__label">If they ghost us</p>
         <p className="page-header__text">
-          We still get paid. Membership is the invoice —{" "}
-          {formatCents(MEMBERSHIP_FIRST_CENTS)} first store,{" "}
-          {formatCents(MEMBERSHIP_ADDITIONAL_CENTS)} each extra — every month
-          the account is on. Bank files and “I got it back” taps are optional.
-          They never gate that bill. Letters stay on as long as membership is
-          current. Cancel membership, lose the workspace.
-        </p>
-        <p className="page-header__text">
-          The 10% is extra, on top of that floor, and only when a later payout
-          file proves the reversal. If they ghost uploads we miss new clawbacks
-          and we miss that cut until they come back with a file — the 10%
-          catches up on whatever that file confirms. We do not work for free.
-          Membership is the money when they go quiet.
+          Membership is the invoice. Bank files and “I got it back” taps never gate that bill.
+          Cancel in the Stripe portal, letters go dark later — not today, while we are still wiring
+          this.
         </p>
       </article>
 
       <article className="note-card section">
-        <p className="metric-card__label">Estimated this period (not billed)</p>
+        <p className="metric-card__label">This period</p>
         <p className="page-header__text">
           Membership {formatCents(membership)} + confirmed recovery fee{" "}
           {formatCents(recoveryFee)} = <strong className="money">{formatCents(estimated)}</strong>
         </p>
         <p className="page-header__text">
-          Claimed {formatCents(claimed)} is not in that number. Nobody is charged
-          until Stripe is on.
+          Claimed {formatCents(claimed)} is merchant-tap only and is not billed. Platforms give
+          about {DISPUTE_WINDOW_DAYS} days to fight a clawback.
         </p>
         <Link className="button button--ghost" href="/dashboard/disputes">
           Open disputes

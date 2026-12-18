@@ -7,8 +7,12 @@ import { addLocationSchema, contactSchema } from "@/domain/schemas";
 import type { DisputeStatus } from "@/domain/types";
 import { DISPUTE_STATUSES } from "@/domain/types";
 import { writeStoreCookie } from "@/lib/store-context";
+import { currentOwnerId, currentUserEmail } from "@/lib/auth";
+import { stripeEnabled } from "@/lib/config";
+import { createBillingPortal, createMembershipCheckout } from "@/lib/stripe";
 import {
   addLocation,
+  getWorkspace,
   markDispute,
   enterSamplePreview,
   exitSamplePreview,
@@ -198,4 +202,31 @@ export async function toggleSourceAction(formData: FormData) {
   }
   await toggleSource(sourceId);
   refresh();
+}
+
+export async function startMembershipCheckoutAction() {
+  if (!stripeEnabled) {
+    throw new Error("Stripe keys are not on this environment yet.");
+  }
+  const [ownerId, email, workspace] = await Promise.all([
+    currentOwnerId(),
+    currentUserEmail(),
+    getWorkspace(),
+  ]);
+  const url = await createMembershipCheckout({
+    ownerId,
+    email,
+    storeCount: Math.max(workspace.locations.length, 1),
+    customerId: workspace.billing?.stripeCustomerId,
+  });
+  redirect(url);
+}
+
+export async function openBillingPortalAction() {
+  const workspace = await getWorkspace();
+  const customerId = workspace.billing?.stripeCustomerId;
+  if (!customerId) {
+    throw new Error("No Stripe customer on this account yet. Start membership first.");
+  }
+  redirect(await createBillingPortal(customerId));
 }

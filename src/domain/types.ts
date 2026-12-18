@@ -144,10 +144,27 @@ export type ContactProfile = {
   email: string;
 };
 
+export type BillingStatus =
+  | "inactive"
+  | "incomplete"
+  | "trialing"
+  | "active"
+  | "past_due"
+  | "canceled";
+
+export type WorkspaceBilling = {
+  stripeCustomerId?: string;
+  stripeSubscriptionId?: string;
+  status: BillingStatus;
+  storeCount?: number;
+  recoveryBilledCents?: number;
+};
+
 export type Workspace = {
   version: 2;
   ownerId: string;
   contact: ContactProfile;
+  billing: WorkspaceBilling;
   locations: Location[];
   sources: Source[];
   posOrders: PosOrder[];
@@ -166,10 +183,15 @@ export const EMPTY_CONTACT: ContactProfile = {
   email: "",
 };
 
+export const EMPTY_BILLING: WorkspaceBilling = {
+  status: "inactive",
+};
+
 export const EMPTY_WORKSPACE: Workspace = {
   version: 2,
   ownerId: "demo",
   contact: EMPTY_CONTACT,
+  billing: EMPTY_BILLING,
   locations: [],
   sources: [],
   posOrders: [],

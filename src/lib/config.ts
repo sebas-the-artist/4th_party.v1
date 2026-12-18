@@ -18,3 +18,22 @@ export const supabaseUrl =
 export const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
 
 export const supabaseEnabled = Boolean(supabaseUrl && supabaseServiceKey);
+
+export const stripeSecretKey = process.env.STRIPE_SECRET_KEY ?? "";
+export const stripeWebhookSecret = process.env.STRIPE_WEBHOOK_SECRET ?? "";
+export const stripeEnabled = stripeSecretKey.startsWith("sk_");
+export const stripeTestMode = stripeSecretKey.startsWith("sk_test_");
+
+export function appUrl() {
+  const explicit = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "");
+  if (explicit) {
+    return explicit;
+  }
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
+  }
+  if (process.env.VERCEL_URL) {
+    return `https://${process.env.VERCEL_URL}`;
+  }
+  return "http://localhost:3000";
+}
