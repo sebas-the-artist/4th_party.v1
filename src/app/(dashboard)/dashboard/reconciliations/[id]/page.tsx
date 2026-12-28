@@ -50,8 +50,8 @@ export default async function MatchDetailPage({
       {match.recoveredCents > 0 ? (
         <p className="win-note">
           {match.recoveryEvidence === "payout" || match.recoveryEvidence === "bank"
-            ? `Confirmed on a later file. ${formatCents(match.recoveredCents)} is billable.`
-            : `Merchant marked ${formatCents(match.recoveredCents)} recovered. We bill it only after the next payout export shows the reversal.`}
+            ? `A later payout file shows ${formatCents(match.recoveredCents)} reversed. That is evidence for the letter, not a Dishpute fee.`
+            : `Merchant marked ${formatCents(match.recoveredCents)} recovered. Trust it for the story; the next payout export is what actually shows a reversal.`}
         </p>
       ) : null}
 

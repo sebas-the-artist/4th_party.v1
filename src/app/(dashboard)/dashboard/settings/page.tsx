@@ -56,9 +56,8 @@ export default async function SettingsPage() {
         <h2 className="section__title">Billing</h2>
         <article className="note-card">
           <p className="page-header__text">
-            First store is $39 / month, each extra store $29, plus 10% of
-            payout-confirmed recoveries. Membership checkout is on the Billing
-            page once Stripe test keys are in.
+            First store is $39 / month, each extra store $29. No cut of
+            recoveries. Membership checkout is on the Billing page.
           </p>
           <Link className="button button--ghost" href="/dashboard/billing">
             Open billing

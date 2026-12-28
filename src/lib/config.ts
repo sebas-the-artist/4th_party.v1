@@ -24,16 +24,28 @@ export const stripeWebhookSecret = process.env.STRIPE_WEBHOOK_SECRET ?? "";
 export const stripeEnabled = stripeSecretKey.startsWith("sk_");
 export const stripeTestMode = stripeSecretKey.startsWith("sk_test_");
 
+function withWww(url: string) {
+  try {
+    const parsed = new URL(url.includes("://") ? url : `https://${url}`);
+    if (parsed.hostname === "dishpute.com") {
+      parsed.hostname = "www.dishpute.com";
+    }
+    return parsed.origin;
+  } catch {
+    return url;
+  }
+}
+
 export function appUrl() {
   const explicit = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "");
   if (explicit) {
-    return explicit;
+    return withWww(explicit);
   }
   if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
-    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
+    return withWww(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`);
   }
   if (process.env.VERCEL_URL) {
-    return `https://${process.env.VERCEL_URL}`;
+    return withWww(`https://${process.env.VERCEL_URL}`);
   }
   return "http://localhost:3000";
 }

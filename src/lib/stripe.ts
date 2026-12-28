@@ -57,7 +57,8 @@ export async function createMembershipCheckout(input: {
     success_url: `${appUrl()}/dashboard/billing?checkout=ok`,
     cancel_url: `${appUrl()}/dashboard/billing?checkout=cancel`,
     customer: input.customerId || undefined,
-    customer_email: input.customerId ? undefined : input.email || undefined,
+    // Prefilling email makes Checkout open Link OTP ("Confirm it's you") first.
+    // Keep Link in the method list; collect email on the Checkout form instead.
     client_reference_id: input.ownerId,
     allow_promotion_codes: true,
     billing_address_collection: "required",
@@ -65,6 +66,7 @@ export async function createMembershipCheckout(input: {
       ownerId: input.ownerId,
       storeCount: String(doors),
       kind: "membership",
+      email: input.email || "",
     },
     subscription_data: {
       metadata: {

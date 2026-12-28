@@ -79,8 +79,9 @@ export default function GuidePage() {
             for you.
           </li>
           <li>
-            Ignore “I think the cash came back” for billing. We only take 10%
-            when a later payout file shows the reversal.
+            Treat “the cash came back” as a story, not a bill. We cannot take a
+            cut of a reversal we did not receive, and Uber will not let us file
+            it for you.
           </li>
           <li>
             Add a second store when you are ready — first door $39 / month, each
@@ -95,10 +96,9 @@ export default function GuidePage() {
           <Link href="/dashboard">Home</Link> is the board.{" "}
           <Link href="/dashboard/exceptions">Flags</Link> are the ones worth a
           letter. <Link href="/dashboard/disputes">Letters</Link> are the drafts.{" "}
-          <Link href="/dashboard/billing">Billing</Link> is the scoreboard, not a
-          charge. Ghosting bank, taps, and uploads does not make the account
-          free. Membership still bills. The 10% catches up when a later file
-          proves the reversal.
+          <Link href="/dashboard/billing">Billing</Link> is membership only.
+          Ghosting bank, taps, and uploads does not make the account free. We
+          find the bad line and write the letter. You send it.
         </p>
       </article>
     </section>

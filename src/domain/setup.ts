@@ -88,12 +88,7 @@ export function setupProgress(workspace: Workspace, location?: Location): SetupP
 
 export const MEMBERSHIP_FIRST_CENTS = 3900;
 export const MEMBERSHIP_ADDITIONAL_CENTS = 2900;
-export const RECOVERY_FEE_BPS = 1000;
 export const DISPUTE_WINDOW_DAYS = 30;
-
-export function recoveryFeeCents(recoveredCents: number): number {
-  return Math.round((recoveredCents * RECOVERY_FEE_BPS) / 10000);
-}
 
 export function membershipCents(locationCount: number): number {
   if (locationCount <= 0) {

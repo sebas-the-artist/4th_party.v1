@@ -8,9 +8,7 @@ import {
   DISPUTE_WINDOW_DAYS,
   MEMBERSHIP_ADDITIONAL_CENTS,
   MEMBERSHIP_FIRST_CENTS,
-  RECOVERY_FEE_BPS,
   membershipCents,
-  recoveryFeeCents,
 } from "@/domain/setup";
 import { formatCents } from "@/domain/money";
 import { stripeEnabled, stripeTestMode } from "@/lib/config";
@@ -30,8 +28,6 @@ export default async function BillingPage({
   );
   const { claimed, confirmed } = recoveryTotals(workspace.matches);
   const membership = membershipCents(count);
-  const recoveryFee = recoveryFeeCents(confirmed);
-  const estimated = membership + recoveryFee;
   const billing = workspace.billing;
   const live = billing?.status === "active" || billing?.status === "trialing";
 
@@ -43,8 +39,10 @@ export default async function BillingPage({
           <h1 className="page-header__title">How Dishpute gets paid</h1>
           <p className="page-header__text">
             First store {formatCents(MEMBERSHIP_FIRST_CENTS)} / month. Each extra
-            store {formatCents(MEMBERSHIP_ADDITIONAL_CENTS)}. Plus {RECOVERY_FEE_BPS / 100}%
-            of recoveries a later payout file confirms.
+            store {formatCents(MEMBERSHIP_ADDITIONAL_CENTS)}. We find the bad
+            payouts and hand you the letter. We do not take a cut of what comes
+            back — we cannot prove the platform paid you, and we cannot file the
+            ticket for you.
             {stripeTestMode ? " Stripe is in test mode — use card 4242 4242 4242 4242." : null}
             {!stripeEnabled ? " Add STRIPE_SECRET_KEY to turn the button on." : null}
           </p>
@@ -72,7 +70,7 @@ export default async function BillingPage({
           <p className="metric-card__value money">{formatCents(membership)}</p>
         </article>
         <article className="metric-card">
-          <p className="metric-card__label">Confirmed · billable 10%</p>
+          <p className="metric-card__label">Later file said it reversed</p>
           <p className="metric-card__value money">{formatCents(confirmed)}</p>
         </article>
         <article className="metric-card">
@@ -88,7 +86,8 @@ export default async function BillingPage({
             ? `${formatCents(MEMBERSHIP_FIRST_CENTS)} / month for the first store.`
             : `${formatCents(membership)} / month for ${count} stores (${formatCents(MEMBERSHIP_FIRST_CENTS)} + ${count - 1} × ${formatCents(MEMBERSHIP_ADDITIONAL_CENTS)}).`}
           {" "}
-          The 10% is scored here. It is not charged on this first checkout — membership is the floor.
+          Card on file, billed every month until they cancel. Membership is the
+          whole invoice.
         </p>
         {stripeEnabled ? (
           <div className="page-header__actions">
@@ -118,8 +117,8 @@ export default async function BillingPage({
         <p className="metric-card__label">Franchise ladder</p>
         <p className="page-header__text">
           Store 1 is {formatCents(MEMBERSHIP_FIRST_CENTS)}. Store 2, 3, 12 are{" "}
-          {formatCents(MEMBERSHIP_ADDITIONAL_CENTS)} each. Recovery fee stays{" "}
-          {RECOVERY_FEE_BPS / 100}% of confirmed wins — billed later, not in this checkout.
+          {formatCents(MEMBERSHIP_ADDITIONAL_CENTS)} each. No success fee. The
+          letter goes from the restaurant inbox, not ours.
         </p>
       </article>
 
@@ -135,12 +134,14 @@ export default async function BillingPage({
       <article className="note-card section">
         <p className="metric-card__label">This period</p>
         <p className="page-header__text">
-          Membership {formatCents(membership)} + confirmed recovery fee{" "}
-          {formatCents(recoveryFee)} = <strong className="money">{formatCents(estimated)}</strong>
+          Membership this month is{" "}
+          <strong className="money">{formatCents(membership)}</strong>.
         </p>
         <p className="page-header__text">
-          Claimed {formatCents(claimed)} is merchant-tap only and is not billed. Platforms give
-          about {DISPUTE_WINDOW_DAYS} days to fight a clawback.
+          A later payout file showing {formatCents(confirmed)} reversed, or a
+          merchant tap of {formatCents(claimed)}, is for the letter — not a
+          Dishpute invoice. Platforms give about {DISPUTE_WINDOW_DAYS} days to
+          fight a clawback.
         </p>
         <Link className="button button--ghost" href="/dashboard/disputes">
           Open disputes
