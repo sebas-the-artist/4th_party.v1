@@ -3,6 +3,7 @@ import { BrandLogo } from "@/components/brand-logo";
 import { LandingAuth } from "@/components/landing-auth";
 import { LandingHeroActions } from "@/components/landing-hero-actions";
 import { ThemeControls } from "@/components/theme-controls";
+import { SupportLink } from "@/components/support-link";
 import { WaitlistForm } from "@/components/waitlist-form";
 import "@/styles/landing.css";
 
@@ -139,6 +140,7 @@ export default function Home() {
 
         <footer className="landing-main__footer">
           <ThemeControls variant="dock" />
+          <SupportLink />
           <p>
             Good Burger is a made-up restaurant so the ledger has a week to
             show. dishpute.com is the product. Unrelated to fourthparty.app.

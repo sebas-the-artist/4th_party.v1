@@ -47,7 +47,7 @@ export function DisputeEvidence({ dispute }: { dispute: Dispute }) {
         </ul>
       ) : null}
       {remaining > 0 ? (
-        <form className="ingest-form" action={addDisputeEvidenceAction}>
+        <form className="letter-form" action={addDisputeEvidenceAction}>
           <input type="hidden" name="disputeId" value={dispute.id} />
           <label>
             Photos or PDFs

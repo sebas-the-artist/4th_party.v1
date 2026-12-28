@@ -24,7 +24,7 @@ export default async function DisputeDetailPage({
   const denied = dispute.status === "denied";
 
   return (
-    <section>
+    <section className="letter-workspace">
       <Link className="page-back" href="/dashboard/disputes">
         ← Disputes
       </Link>

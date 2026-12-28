@@ -66,7 +66,7 @@ export function DisputeLetterEditor({
         </div>
       </aside>
 
-      <form className="ingest-form" action={saveDisputeAction}>
+      <form className="letter-form" action={saveDisputeAction}>
         <input type="hidden" name="disputeId" value={dispute.id} />
         <label>
           Status

@@ -62,7 +62,6 @@
   white-space: nowrap;
 }
 
-.app-chrome__help,
 .app-chrome__account {
   display: none;
 }
@@ -75,6 +74,17 @@
   padding: 8px 18px 10px;
   border-bottom: 1px solid var(--rule);
   background: var(--paper-2);
+}
+
+.app-footer {
+  margin-top: auto;
+  padding: 18px 20px 28px;
+  border-top: 1px solid var(--rule);
+  background: var(--paper-2);
+}
+
+.app-footer .support-link {
+  max-width: 64rem;
 }
 
 .top-nav--desktop {
@@ -171,7 +181,9 @@
 }
 
 .app-shell__main {
+  display: block;
   width: 100%;
+  max-width: none;
   padding: 16px 16px 40px;
 }
 
@@ -414,7 +426,37 @@
   margin: 4px 0 0;
 }
 
+.letter-workspace {
+  display: block;
+  width: 100%;
+  max-width: none;
+}
+
+.letter-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.letter-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.letter-form input,
+.letter-form select,
+.letter-form textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  field-sizing: fixed;
+}
+
 .letter-callout {
+  width: 100%;
   border: 1px solid var(--accent);
   border-radius: 16px;
   background: color-mix(in srgb, var(--accent) 12%, var(--paper-2));
@@ -637,13 +679,24 @@
   line-height: 1.55;
 }
 
-.ingest-form,
-.ingest-form__meta {
-  display: grid;
+.ingest-form {
+  display: flex;
+  flex-direction: column;
   gap: 16px;
+  width: 100%;
+}
+
+.ingest-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
 }
 
 .ingest-form__meta {
+  display: grid;
+  gap: 16px;
+  width: 100%;
   grid-template-columns: 1fr;
 }
 
@@ -726,16 +779,23 @@
 .filter-bar input,
 .ingest-form input,
 .ingest-form select,
-.ingest-form textarea {
+.ingest-form textarea,
+.letter-form input,
+.letter-form select,
+.letter-form textarea {
+  width: 100%;
+  max-width: 100%;
   min-height: 42px;
   border: 1px solid var(--rule-strong);
   border-radius: 12px;
   background: var(--paper);
   color: var(--ink);
   padding: 8px 12px;
+  box-sizing: border-box;
 }
 
-.ingest-form textarea {
+.ingest-form textarea,
+.letter-form textarea {
   min-height: 22rem;
   resize: vertical;
 }
@@ -1094,18 +1154,8 @@
     padding: 0 8px;
   }
 
-  .app-chrome__help,
   .app-chrome__account {
     display: block;
-  }
-
-  .app-chrome__under {
-    justify-content: space-between;
-  }
-
-  .app-chrome__help.support-link,
-  .app-chrome__help .support-link {
-    margin: 0;
   }
 
   .app-shell__main {

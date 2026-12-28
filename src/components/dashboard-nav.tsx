@@ -11,7 +11,6 @@ import {
   navGroupIsActive,
   navIsActive,
 } from "@/components/nav-items";
-import { SupportLink } from "@/components/support-link";
 
 function NavLinks({
   className,
@@ -191,12 +190,11 @@ export function DashboardNav({
         </div>
         <NavLinks className="top-nav top-nav--desktop" />
       </header>
-      <div className="app-chrome__under">
-        <div className="app-chrome__help">
-          <SupportLink compact />
+      {showSample ? (
+        <div className="app-chrome__under">
+          <SampleControl samplePreview={samplePreview} />
         </div>
-        {showSample ? <SampleControl samplePreview={samplePreview} /> : null}
-      </div>
+      ) : null}
 
       <dialog
         id="mobile-nav"
@@ -226,7 +224,6 @@ export function DashboardNav({
           <NavLinks className="top-nav top-nav--sheet" onNavigate={() => setOpen(false)} />
           <div className="side-dock">
             {showSample ? <SampleControl samplePreview={samplePreview} /> : null}
-            <SupportLink compact />
             <div className="side-dock__account">{accountSlot}</div>
           </div>
         </div>

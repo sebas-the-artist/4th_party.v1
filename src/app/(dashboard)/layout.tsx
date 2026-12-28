@@ -1,6 +1,7 @@
 import { AccountMenu } from "@/components/account-menu";
 import { DashboardNav } from "@/components/dashboard-nav";
 import { StoreChip } from "@/components/store-chip";
+import { SupportLink } from "@/components/support-link";
 import { exitSampleAction } from "@/app/(dashboard)/dashboard/actions";
 import { isSamplePreview } from "@/lib/store-context";
 import { getScopedWorkspace, locationCards } from "@/lib/workspace";
@@ -42,6 +43,9 @@ export default async function DashboardLayout({
           ) : null}
           {children}
         </main>
+        <footer className="app-footer">
+          <SupportLink />
+        </footer>
       </div>
     </div>
   );
