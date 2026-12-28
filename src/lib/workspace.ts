@@ -3,6 +3,8 @@ import {
   buildDisputeText,
   disputeSubject,
   hasLetterBlanks,
+  MAX_DISPUTE_EVIDENCE,
+  MAX_EVIDENCE_BYTES,
   stampSignature,
   supportEmailFor,
 } from "@/domain/disputes";
@@ -12,6 +14,7 @@ import { addLocationSchema, contactSchema, csvTextSchema, waitlistSchema } from 
 import {
   EMPTY_CONTACT,
   type ContactProfile,
+  type DisputeEvidence,
   type DisputeStatus,
   type Location,
   type MatchRecord,
@@ -509,6 +512,8 @@ export async function runFromCsv(input: {
             subject: disputeSubject(match.disputeText),
             body: match.disputeText,
             toEmail: supportEmailFor(sources, match.platform),
+            evidenceNotes: "",
+            evidence: [],
             updatedAt: createdAt,
           })),
         ...confirmed.disputes,
@@ -564,6 +569,7 @@ export async function saveDisputeDraft(input: {
   subject: string;
   toEmail: string;
   status: DisputeStatus;
+  evidenceNotes?: string;
 }) {
   const ownerId = await currentOwnerId();
   const blocked =
@@ -578,7 +584,64 @@ export async function saveDisputeDraft(input: {
             body: input.body,
             subject: input.subject,
             toEmail: input.toEmail,
+            evidenceNotes: input.evidenceNotes ?? dispute.evidenceNotes ?? "",
             status: blocked ? "draft" : input.status,
+            updatedAt: new Date().toISOString(),
+          }
+        : dispute,
+    ),
+  }));
+}
+
+export async function addDisputeEvidence(disputeId: string, files: File[]) {
+  const ownerId = await currentOwnerId();
+  const incoming = files.filter((file) => file.size > 0).slice(0, MAX_DISPUTE_EVIDENCE);
+  const extras: DisputeEvidence[] = [];
+  for (const file of incoming) {
+    if (file.size > MAX_EVIDENCE_BYTES) {
+      continue;
+    }
+    const mime = file.type || "application/octet-stream";
+    if (!mime.startsWith("image/") && mime !== "application/pdf") {
+      continue;
+    }
+    const buffer = Buffer.from(await file.arrayBuffer());
+    extras.push({
+      id: createId("evd"),
+      name: file.name.slice(0, 80) || "attachment",
+      mime,
+      dataUrl: `data:${mime};base64,${buffer.toString("base64")}`,
+      addedAt: new Date().toISOString(),
+    });
+  }
+  if (extras.length === 0) {
+    return;
+  }
+  return mutateWorkspace(ownerId, (workspace) => ({
+    ...workspace,
+    disputes: workspace.disputes.map((dispute) => {
+      if (dispute.id !== disputeId) {
+        return dispute;
+      }
+      const current = dispute.evidence ?? [];
+      return {
+        ...dispute,
+        evidence: [...current, ...extras].slice(0, MAX_DISPUTE_EVIDENCE),
+        updatedAt: new Date().toISOString(),
+      };
+    }),
+  }));
+}
+
+export async function removeDisputeEvidence(disputeId: string, evidenceId: string) {
+  const ownerId = await currentOwnerId();
+  return mutateWorkspace(ownerId, (workspace) => ({
+    ...workspace,
+    disputes: workspace.disputes.map((dispute) =>
+      dispute.id === disputeId
+        ? {
+            ...dispute,
+            evidence: (dispute.evidence ?? []).filter((item) => item.id !== evidenceId),
             updatedAt: new Date().toISOString(),
           }
         : dispute,

@@ -21,7 +21,7 @@ export default async function LocationsPage() {
           </h1>
           <p className="page-header__text">
             Each store has its own apps. Membership is $39 for the first door,
-            $29 for each extra. Nothing is charged yet.
+            $29 for each extra. No cut of recoveries.
           </p>
         </div>
       </header>

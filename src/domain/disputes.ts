@@ -24,6 +24,28 @@ export function hasLetterBlanks(text: string): boolean {
   return letterBlanks(text).length > 0;
 }
 
+export const MAX_DISPUTE_EVIDENCE = 4;
+export const MAX_EVIDENCE_BYTES = 700_000;
+
+export function evidencePack(input: {
+  evidenceNotes?: string;
+  evidence?: Array<{ name: string }>;
+}): string {
+  const names = (input.evidence ?? []).map((item) => `- ${item.name}`);
+  const note = input.evidenceNotes?.trim() ?? "";
+  if (!names.length && !note) {
+    return "";
+  }
+  return [
+    "",
+    "Also attach from your phone or computer:",
+    ...names,
+    note ? `Note: ${note}` : "",
+  ]
+    .filter((line) => line !== "")
+    .join("\n");
+}
+
 function contactLine(value: string | undefined, fallback: string): string {
   const filled = value?.trim();
   return filled || fallback;
@@ -92,6 +114,77 @@ export function supportEmailFor(
     sources.find((source) => source.kind === "delivery" && source.platform === platform)
       ?.supportEmail ?? ""
   );
+}
+
+export function usableSupportEmail(email: string | undefined): string {
+  const trimmed = email?.trim() ?? "";
+  if (!trimmed.includes("@")) {
+    return "";
+  }
+  const host = trimmed.split("@")[1]?.toLowerCase() ?? "";
+  if (host.endsWith(".example") || host === "example.com") {
+    return "";
+  }
+  return trimmed;
+}
+
+export type FilingGuide = {
+  headline: string;
+  portalLabel: string;
+  portalUrl: string;
+  steps: string[];
+};
+
+export function filingGuide(platform: MatchRecord["platform"]): FilingGuide {
+  if (platform === "uber_eats") {
+    return {
+      headline: "File this yourself in Uber. Do not let anyone else submit it.",
+      portalLabel: "Open Uber Restaurant Manager",
+      portalUrl: "https://restaurant.uber.com",
+      steps: [
+        "Log in as the restaurant — the same account that gets the payout.",
+        "Find this order ID under Orders.",
+        "Use Help / get support on that order. Uber will not honor a third party chasing the money.",
+        "Paste this letter from your restaurant email. Attach bag photos, POS screenshots, or the payout line if you have them.",
+      ],
+    };
+  }
+  if (platform === "grubhub") {
+    return {
+      headline: "Paste this in Grubhub Restaurant Hub, from the store login.",
+      portalLabel: "Open Grubhub Restaurant Hub",
+      portalUrl: "https://restaurant-hub.grubhub.com",
+      steps: [
+        "Log in as the restaurant.",
+        "Open the order or the payout / adjustments screen.",
+        "Start a support request on that line.",
+        "Paste this letter from your restaurant email. Attach photos or screenshots if you have them. Mail is a backup if Hub has no ticket.",
+      ],
+    };
+  }
+  if (platform === "bank") {
+    return {
+      headline: "This is a deposit mismatch. Ask the processor, not DoorDash or Uber.",
+      portalLabel: "Open your bank or processor",
+      portalUrl: "",
+      steps: [
+        "Match the batch ID and amount to the deposit.",
+        "If the bank already posted a credit, stop — do not double-file with the app.",
+        "If the deposit never landed, send this to your processor with the payout batch ID.",
+      ],
+    };
+  }
+  return {
+    headline: "File this in DoorDash Merchant, from the store login.",
+    portalLabel: "Open DoorDash Merchant",
+    portalUrl: "https://merchant.doordash.com",
+    steps: [
+      "Log in as the restaurant.",
+      "Open Payments / error charges for this payout.",
+      "Send it from your restaurant email.",
+      "Paste this letter. Attach bag photos, POS screenshots, or the payout line if you have them.",
+    ],
+  };
 }
 
 function deskName(platform: MatchRecord["platform"]): string {

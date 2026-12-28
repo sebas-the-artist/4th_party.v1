@@ -186,19 +186,17 @@ export function DashboardNav({
           <BrandLockup />
           <div className="app-chrome__end">
             <div className="app-chrome__chip">{storeChip}</div>
-            <div className="app-chrome__help">
-              <SupportLink compact />
-            </div>
             <div className="app-chrome__account">{accountSlot}</div>
           </div>
         </div>
         <NavLinks className="top-nav top-nav--desktop" />
       </header>
-      {showSample ? (
-        <div className="app-chrome__under">
-          <SampleControl samplePreview={samplePreview} />
+      <div className="app-chrome__under">
+        <div className="app-chrome__help">
+          <SupportLink compact />
         </div>
-      ) : null}
+        {showSample ? <SampleControl samplePreview={samplePreview} /> : null}
+      </div>
 
       <dialog
         id="mobile-nav"

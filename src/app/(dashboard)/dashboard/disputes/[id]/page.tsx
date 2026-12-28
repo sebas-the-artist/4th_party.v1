@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DisputeBadge } from "@/components/dispute-badge";
 import { DisputeLetterEditor } from "@/components/dispute-letter-editor";
+import { FilingGuide } from "@/components/filing-guide";
 import { getMatchDetail, getWorkspace } from "@/lib/workspace";
 
 export default async function DisputeDetailPage({
@@ -32,8 +33,8 @@ export default async function DisputeDetailPage({
           <p className="page-header__kicker">Dispute draft</p>
           <h1 className="page-header__title">{dispute.subject || "Edit letter"}</h1>
           <p className="page-header__text">
-            This app does not send mail. You copy the letter or open it in your
-            inbox so Uber and DoorDash only see the restaurant.
+            We write the letter. You file it from the restaurant login. Uber
+            and DoorDash only see the store — never Dishpute.
           </p>
         </div>
         <DisputeBadge status={dispute.status} />
@@ -45,6 +46,8 @@ export default async function DisputeDetailPage({
           to send, and try again — or close the case.
         </p>
       ) : null}
+
+      <FilingGuide platform={detail.match.platform} />
 
       <DisputeLetterEditor
         key={dispute.updatedAt}

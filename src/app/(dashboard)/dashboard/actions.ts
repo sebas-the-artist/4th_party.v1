@@ -11,11 +11,13 @@ import { currentOwnerId, currentUserEmail } from "@/lib/auth";
 import { stripeEnabled } from "@/lib/config";
 import { createBillingPortal, createMembershipCheckout } from "@/lib/stripe";
 import {
+  addDisputeEvidence,
   addLocation,
   getWorkspace,
   markDispute,
   enterSamplePreview,
   exitSamplePreview,
+  removeDisputeEvidence,
   resolveMatch,
   runFromCsv,
   saveContact,
@@ -184,6 +186,7 @@ export async function saveDisputeAction(formData: FormData) {
   const body = String(formData.get("body") ?? "");
   const subject = String(formData.get("subject") ?? "");
   const toEmail = String(formData.get("toEmail") ?? "");
+  const evidenceNotes = String(formData.get("evidenceNotes") ?? "");
   const statusRaw = String(formData.get("status") ?? "draft");
   const status = (DISPUTE_STATUSES as readonly string[]).includes(statusRaw)
     ? (statusRaw as DisputeStatus)
@@ -191,7 +194,29 @@ export async function saveDisputeAction(formData: FormData) {
   if (!disputeId) {
     return;
   }
-  await saveDisputeDraft({ disputeId, body, subject, toEmail, status });
+  await saveDisputeDraft({ disputeId, body, subject, toEmail, status, evidenceNotes });
+  refresh();
+}
+
+export async function addDisputeEvidenceAction(formData: FormData) {
+  const disputeId = String(formData.get("disputeId") ?? "");
+  if (!disputeId) {
+    return;
+  }
+  const files = formData
+    .getAll("files")
+    .filter((value): value is File => value instanceof File);
+  await addDisputeEvidence(disputeId, files);
+  refresh();
+}
+
+export async function removeDisputeEvidenceAction(formData: FormData) {
+  const disputeId = String(formData.get("disputeId") ?? "");
+  const evidenceId = String(formData.get("evidenceId") ?? "");
+  if (!disputeId || !evidenceId) {
+    return;
+  }
+  await removeDisputeEvidence(disputeId, evidenceId);
   refresh();
 }
 

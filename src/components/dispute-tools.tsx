@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { CopyDispute } from "@/components/copy-dispute";
+import { usableSupportEmail } from "@/domain/disputes";
 
 export function DisputeTools({
   matchId,
@@ -17,7 +18,10 @@ export function DisputeTools({
   blocked?: boolean;
 }) {
   const [copied, setCopied] = useState(false);
-  const mailto = `mailto:${encodeURIComponent(toEmail || "")}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  const mailTo = usableSupportEmail(toEmail);
+  const mailto = mailTo
+    ? `mailto:${encodeURIComponent(mailTo)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+    : "";
 
   function download() {
     const blob = new Blob([body], { type: "text/plain;charset=utf-8" });
@@ -42,8 +46,8 @@ export function DisputeTools({
   return (
     <div className="ingest-form__footer">
       <CopyDispute matchId={matchId} body={body} blocked={blocked} />
-      {blocked ? (
-        <button className="button button--ghost" type="button" disabled>
+      {blocked || !mailto ? (
+        <button className="button button--ghost" type="button" disabled title={!mailto ? "File in the platform portal first" : undefined}>
           Open in your mail app
         </button>
       ) : (

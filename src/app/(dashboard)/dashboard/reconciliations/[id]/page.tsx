@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { resolveMatchAction } from "@/app/(dashboard)/dashboard/actions";
 import { DisputeTools } from "@/components/dispute-tools";
+import { FilingGuide } from "@/components/filing-guide";
 import { StatusBadge } from "@/components/status-badge";
 import { WinBurst } from "@/components/win-burst";
 import { hasLetterBlanks } from "@/domain/disputes";
@@ -98,6 +99,7 @@ export default async function MatchDetailPage({
       {dispute ? (
         <article className="note-card section">
           <p className="metric-card__label">Dispute draft</p>
+          <FilingGuide platform={match.platform} />
           <pre className="dispute-body">{dispute.body}</pre>
           {match.status !== "matched" ? (
             <>

@@ -21,9 +21,9 @@ export default async function DisputesPage() {
           <p className="page-header__kicker">Disputes</p>
           <h1 className="page-header__title">Letters for this store</h1>
           <p className="page-header__text">
-            Review the draft, copy or open it in your mail app, then mark refund
-            received when the platform makes you whole. Mail always leaves from
-            you. We do not send to DoorDash or Uber.
+            Copy the letter, file it in that app’s portal from the restaurant
+            login, then mark when you think they reversed it. We never submit
+            for you.
           </p>
         </div>
       </header>

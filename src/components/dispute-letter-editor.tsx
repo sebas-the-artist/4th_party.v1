@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { resolveMatchAction, saveDisputeAction } from "@/app/(dashboard)/dashboard/actions";
+import { DisputeEvidence } from "@/components/dispute-evidence";
 import { DisputeTools } from "@/components/dispute-tools";
-import { letterBlanks, stampSignature } from "@/domain/disputes";
+import { evidencePack, letterBlanks, stampSignature } from "@/domain/disputes";
 import type { ContactProfile, Dispute, DisputeStatus } from "@/domain/types";
 import { DISPUTE_STATUSES, disputeStatusLabel } from "@/domain/types";
 
@@ -22,12 +23,14 @@ export function DisputeLetterEditor({
   const [body, setBody] = useState(dispute.body);
   const [subject, setSubject] = useState(dispute.subject);
   const [toEmail, setToEmail] = useState(dispute.toEmail);
+  const [evidenceNotes, setEvidenceNotes] = useState(dispute.evidenceNotes ?? "");
 
   useEffect(() => {
     setBody(dispute.body);
     setSubject(dispute.subject);
     setToEmail(dispute.toEmail);
-  }, [dispute.body, dispute.subject, dispute.toEmail, dispute.updatedAt]);
+    setEvidenceNotes(dispute.evidenceNotes ?? "");
+  }, [dispute.body, dispute.subject, dispute.toEmail, dispute.evidenceNotes, dispute.updatedAt]);
 
   const blanks = useMemo(() => letterBlanks(body), [body]);
   const hasContact = Boolean(contact.name || contact.title || contact.phone || contact.email);
@@ -37,10 +40,9 @@ export function DisputeLetterEditor({
       <aside className={`letter-callout ${blanks.length ? "" : "letter-callout--ok"}`}>
         <p className="letter-callout__title">You send this. We never mail DoorDash or Uber for you.</p>
         <p className="letter-callout__text">
-          Copy or open it in your mail app so it leaves from your merchant account
-          email — the one on the DoorDash / Uber store, not a random Gmail if that
-          is a different login. File in their portal first when they have one.
-          Fill any [brackets] at the bottom before you hit send.
+          File in the platform portal from the restaurant login. Send it from
+          your restaurant email — not a random Gmail if that is a different
+          login. Fill any [brackets] before you send.
         </p>
         {blanks.length ? (
           <p className="letter-callout__blanks">Still blank: {blanks.join(" · ")}</p>
@@ -102,6 +104,16 @@ export function DisputeLetterEditor({
             onChange={(event) => setBody(event.target.value)}
           />
         </label>
+        <label>
+          Extra evidence note
+          <textarea
+            name="evidenceNotes"
+            rows={3}
+            value={evidenceNotes}
+            onChange={(event) => setEvidenceNotes(event.target.value)}
+            placeholder="Bag photo, POS ticket screenshot, payout CSV line…"
+          />
+        </label>
         <div className="ingest-form__footer">
           <button className="button button--primary" type="submit">
             Save draft
@@ -109,10 +121,12 @@ export function DisputeLetterEditor({
         </div>
       </form>
 
+      <DisputeEvidence dispute={dispute} />
+
       <DisputeTools
         matchId={dispute.matchId}
         subject={subject}
-        body={body}
+        body={`${body}${evidencePack({ evidenceNotes, evidence: dispute.evidence })}`}
         toEmail={toEmail}
         blocked={blanks.length > 0}
       />

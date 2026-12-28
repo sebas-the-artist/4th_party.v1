@@ -51,6 +51,10 @@
   max-width: min(48vw, 18rem);
 }
 
+.app-chrome__end .app-chrome__account {
+  flex-shrink: 0;
+}
+
 .app-chrome__chip .store-chip__name {
   display: block;
   overflow: hidden;
@@ -65,8 +69,12 @@
 
 .app-chrome__under {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
-  padding: 8px 18px 0;
+  gap: 12px;
+  padding: 8px 18px 10px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper-2);
 }
 
 .top-nav--desktop {
@@ -442,6 +450,61 @@
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 14px;
+}
+
+.filing-guide__steps {
+  margin: 10px 0 0;
+  padding-left: 1.2em;
+  color: var(--ink-dim);
+  line-height: 1.55;
+}
+
+.filing-guide__steps li + li {
+  margin-top: 6px;
+}
+
+.evidence-block {
+  margin: 0 0 24px;
+}
+
+.evidence-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.evidence-card {
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 8px;
+  background: var(--paper);
+}
+
+.evidence-card img {
+  display: block;
+  width: 100%;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.evidence-card__pdf,
+.evidence-card__name {
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.evidence-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
 }
 
 .page-back {
@@ -1034,6 +1097,15 @@
   .app-chrome__help,
   .app-chrome__account {
     display: block;
+  }
+
+  .app-chrome__under {
+    justify-content: space-between;
+  }
+
+  .app-chrome__help.support-link,
+  .app-chrome__help .support-link {
+    margin: 0;
   }
 
   .app-shell__main {

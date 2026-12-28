@@ -30,10 +30,9 @@ export default function Home() {
             <p className="landing-hero__eyebrow">For the person closing Sunday</p>
             <h1 className="landing-hero__title">Come in. The week is already laid out.</h1>
             <p className="landing-hero__lede">
-              Dishpute reads your POS, DoorDash or Uber, and the bank deposit —
-              then shows, in one ledger, what still belongs to the restaurant.
-              No extra dashboard to live in. Just a warm, quiet close after a
-              loud week of tickets.
+              Dishpute reads the payout file and shows what still belongs to
+              the restaurant — then hands you the letter to file from your
+              login. We whisper. You send it. The apps never see us.
             </p>
             <LandingHeroActions />
           </div>
@@ -76,30 +75,27 @@ export default function Home() {
 
         <section id="how" className="landing-main__steps">
           <article className="landing-step">
-            <p className="landing-step__index">01 · Bring the three files</p>
-            <h2 className="landing-step__title">POS, delivery, bank.</h2>
+            <p className="landing-step__index">01 · Drop the payout CSV</p>
+            <h2 className="landing-step__title">The file they already download.</h2>
             <p className="landing-step__text">
-              Paste the CSVs you already download. Later, Toast, DoorDash, Uber,
-              and the operating account fill the same columns. The matching logic
-              does not get rewritten.
+              DoorDash, Uber Eats, or Grubhub payout / adjustments. POS and bank
+              make the letter stronger. They are not a gate.
             </p>
           </article>
           <article className="landing-step">
-            <p className="landing-step__index">02 · We match the week</p>
-            <h2 className="landing-step__title">Ticket → payout → deposit.</h2>
+            <p className="landing-step__index">02 · We flag the bad lines</p>
+            <h2 className="landing-step__title">What the payout got wrong.</h2>
             <p className="landing-step__text">
-              Money is stored as integer cents. Commission comes from the rate
-              you contracted, not from whatever the payout file decided to call a
-              fee.
+              Money is integer cents. Short pays, clawbacks, and unpaid
+              cancellations get a name — not a lump you have to guess at.
             </p>
           </article>
           <article className="landing-step">
-            <p className="landing-step__index">03 · You send the letter</p>
-            <h2 className="landing-step__title">From your inbox, not ours.</h2>
+            <p className="landing-step__index">03 · You file the letter</p>
+            <h2 className="landing-step__title">From the restaurant login.</h2>
             <p className="landing-step__text">
-              Unpaid cancellations and clawbacks get a note you paste into your
-              own mail app or the platform portal. We never email DoorDash or
-              Uber for you. Support only sees the restaurant.
+              We write what to say. You paste it in the app’s portal so Uber and
+              DoorDash only see the store. We never submit for you.
             </p>
           </article>
         </section>

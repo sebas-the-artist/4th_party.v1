@@ -118,6 +118,14 @@ export type ReconciliationRun = {
   createdAt: string;
 };
 
+export type DisputeEvidence = {
+  id: string;
+  name: string;
+  mime: string;
+  dataUrl: string;
+  addedAt: string;
+};
+
 export type Dispute = {
   id: string;
   matchId: string;
@@ -127,6 +135,8 @@ export type Dispute = {
   subject: string;
   body: string;
   toEmail: string;
+  evidenceNotes: string;
+  evidence: DisputeEvidence[];
   updatedAt: string;
 };
 

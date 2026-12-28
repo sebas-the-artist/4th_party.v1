@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { hasLetterBlanks, stampSignature, stripSignature } from "./disputes";
+import {
+  evidencePack,
+  filingGuide,
+  hasLetterBlanks,
+  stampSignature,
+  stripSignature,
+  usableSupportEmail,
+} from "./disputes";
 
 const first = `Hello DoorDash Merchant Support,
 
@@ -38,4 +45,28 @@ test("stampSignature keeps [brackets] when a field is empty", () => {
   assert.equal(next.includes("[Your title]"), true);
   assert.equal(next.includes("[Phone]"), true);
   assert.equal(hasLetterBlanks(next), true);
+});
+
+test("placeholder support inboxes are not mailto targets", () => {
+  assert.equal(usableSupportEmail("restaurants@uber.example"), "");
+  assert.equal(usableSupportEmail("help@ubereats.com"), "help@ubereats.com");
+});
+
+test("Uber filing guide tells the restaurant to submit it themselves", () => {
+  const guide = filingGuide("uber_eats");
+  assert.match(guide.headline, /yourself/i);
+  assert.match(guide.steps.join(" "), /third party/i);
+});
+
+test("DoorDash filing guide says send from the restaurant email", () => {
+  assert.match(filingGuide("doordash").steps.join(" "), /restaurant email/i);
+});
+
+test("evidence pack lists files and a note for the letter", () => {
+  const pack = evidencePack({
+    evidenceNotes: "Bag photo of the sealed order",
+    evidence: [{ name: "bag.jpg" }, { name: "pos.png" }],
+  });
+  assert.match(pack, /bag\.jpg/);
+  assert.match(pack, /Bag photo/);
 });

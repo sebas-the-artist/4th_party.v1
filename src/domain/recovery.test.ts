@@ -62,6 +62,8 @@ test("later payout reversal confirms an open clawback and makes it billable", ()
         subject: "x",
         body: "x",
         toEmail: "",
+        evidenceNotes: "",
+        evidence: [],
         updatedAt: "2026-10-15T00:00:00.000Z",
       },
     ],

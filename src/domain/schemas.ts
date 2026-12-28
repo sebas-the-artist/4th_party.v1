@@ -191,6 +191,18 @@ export const workspaceSchema = z.object({
       subject: z.string().default(""),
       body: z.string(),
       toEmail: z.string().default(""),
+      evidenceNotes: z.string().default(""),
+      evidence: z
+        .array(
+          z.object({
+            id: z.string(),
+            name: z.string(),
+            mime: z.string(),
+            dataUrl: z.string(),
+            addedAt: isoDate,
+          }),
+        )
+        .default([]),
       updatedAt: isoDate,
     }),
   ),

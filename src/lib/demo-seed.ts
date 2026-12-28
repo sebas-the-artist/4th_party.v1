@@ -105,6 +105,8 @@ function finishRun(input: {
         subject: disputeSubject(match.disputeText),
         body: match.disputeText,
         toEmail: supportEmailFor(locationSourcesList, match.platform),
+        evidenceNotes: "",
+        evidence: [],
         updatedAt: createdAt,
       })),
   );
