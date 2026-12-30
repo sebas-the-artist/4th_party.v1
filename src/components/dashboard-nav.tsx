@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { exitSampleAction, loadDemoAction } from "@/app/(dashboard)/dashboard/actions";
 import { BrandLogo } from "@/components/brand-logo";
 import {
   DASHBOARD_NAV,
@@ -108,46 +107,12 @@ function BrandLockup() {
   );
 }
 
-function SampleControl({ samplePreview }: { samplePreview: boolean }) {
-  if (samplePreview) {
-    return (
-      <form action={exitSampleAction}>
-        <button className="button button--primary" type="submit">
-          Back to my stores
-        </button>
-      </form>
-    );
-  }
-
-  return (
-    <form
-      action={loadDemoAction}
-      onSubmit={(event) => {
-        const ok = window.confirm(
-          "Open the Good Burger sample week? Your stores and files stay as they are. Come back with Back to my stores.",
-        );
-        if (!ok) {
-          event.preventDefault();
-        }
-      }}
-    >
-      <button className="button button--ghost" type="submit">
-        Try sample week
-      </button>
-    </form>
-  );
-}
-
 export function DashboardNav({
   accountSlot,
   storeChip,
-  samplePreview = false,
-  showSample = true,
 }: {
   accountSlot: ReactNode;
   storeChip?: ReactNode;
-  samplePreview?: boolean;
-  showSample?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -190,11 +155,6 @@ export function DashboardNav({
         </div>
         <NavLinks className="top-nav top-nav--desktop" />
       </header>
-      {showSample ? (
-        <div className="app-chrome__under">
-          <SampleControl samplePreview={samplePreview} />
-        </div>
-      ) : null}
 
       <dialog
         id="mobile-nav"
@@ -223,7 +183,6 @@ export function DashboardNav({
           </div>
           <NavLinks className="top-nav top-nav--sheet" onNavigate={() => setOpen(false)} />
           <div className="side-dock">
-            {showSample ? <SampleControl samplePreview={samplePreview} /> : null}
             <div className="side-dock__account">{accountSlot}</div>
           </div>
         </div>

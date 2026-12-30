@@ -155,17 +155,26 @@ textarea {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  text-align: center;
   min-height: 42px;
   border: 1px solid transparent;
   border-radius: 999px;
   padding: 0 16px;
   font-size: 0.88rem;
   font-weight: 650;
+  line-height: 1.2;
   cursor: pointer;
   transition:
     filter 160ms ease,
     background-color 160ms ease,
     border-color 160ms ease;
+}
+
+a.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 
 .button--primary {
@@ -409,4 +418,56 @@ textarea {
 
 .auth-page .cl-rootBox {
   width: 100%;
+}
+
+.letter-workspace {
+  display: block;
+  width: min(42rem, calc(100% - 2rem));
+  margin-inline: auto;
+}
+
+form.letter-form {
+  display: block;
+  width: 100%;
+}
+
+.letter-stack,
+.letter-field {
+  display: block;
+  width: 100%;
+}
+
+.letter-stack > .letter-field + .letter-field,
+.letter-stack > .letter-actions {
+  margin-top: 16px;
+}
+
+.letter-field label {
+  display: block;
+  margin: 0 0 6px;
+  color: var(--ink-dim);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.letter-field input,
+.letter-field select,
+.letter-field textarea {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.letter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  width: 100%;
+}
+
+.letter-actions .button {
+  text-align: center;
 }

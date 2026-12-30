@@ -1,6 +1,9 @@
 import Link from "next/link";
+import { SampleWeek } from "@/components/sample-week";
+import { isSamplePreview } from "@/lib/store-context";
 
-export default function GuidePage() {
+export default async function GuidePage() {
+  const samplePreview = await isSamplePreview();
   return (
     <section>
       <header className="page-header">
@@ -88,6 +91,16 @@ export default function GuidePage() {
             extra $29.
           </li>
         </ul>
+      </article>
+
+      <article className="note-card section">
+        <p className="metric-card__label">Sample week</p>
+        <p className="page-header__text">
+          Curious how a finished week looks? Good Burger is fake data. Your
+          stores stay put. Paying accounts do not get this in the header — it
+          lives here if you want it.
+        </p>
+        <SampleWeek preview={samplePreview} />
       </article>
 
       <article className="note-card section">

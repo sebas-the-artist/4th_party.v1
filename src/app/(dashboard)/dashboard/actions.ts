@@ -195,6 +195,13 @@ export async function saveDisputeAction(formData: FormData) {
     return;
   }
   await saveDisputeDraft({ disputeId, body, subject, toEmail, status, evidenceNotes });
+  if (status === "approved" || status === "denied") {
+    const workspace = await getWorkspace();
+    const dispute = workspace.disputes.find((item) => item.id === disputeId);
+    if (dispute?.status === status) {
+      await resolveMatch(dispute.matchId, status);
+    }
+  }
   refresh();
 }
 

@@ -2,6 +2,7 @@ import { parseBankCsv, parseDeliveryCsv, parsePosCsv } from "@/domain/csv";
 import {
   buildDisputeText,
   disputeSubject,
+  applyEvidenceToLetter,
   hasLetterBlanks,
   MAX_DISPUTE_EVIDENCE,
   MAX_EVIDENCE_BYTES,
@@ -581,7 +582,7 @@ export async function saveDisputeDraft(input: {
       dispute.id === input.disputeId
         ? {
             ...dispute,
-            body: input.body,
+            body: applyEvidenceToLetter(input.body, dispute.evidence ?? []),
             subject: input.subject,
             toEmail: input.toEmail,
             evidenceNotes: input.evidenceNotes ?? dispute.evidenceNotes ?? "",
@@ -624,9 +625,11 @@ export async function addDisputeEvidence(disputeId: string, files: File[]) {
         return dispute;
       }
       const current = dispute.evidence ?? [];
+      const evidence = [...current, ...extras].slice(0, MAX_DISPUTE_EVIDENCE);
       return {
         ...dispute,
-        evidence: [...current, ...extras].slice(0, MAX_DISPUTE_EVIDENCE),
+        evidence,
+        body: applyEvidenceToLetter(dispute.body, evidence),
         updatedAt: new Date().toISOString(),
       };
     }),
@@ -639,11 +642,15 @@ export async function removeDisputeEvidence(disputeId: string, evidenceId: strin
     ...workspace,
     disputes: workspace.disputes.map((dispute) =>
       dispute.id === disputeId
-        ? {
-            ...dispute,
-            evidence: (dispute.evidence ?? []).filter((item) => item.id !== evidenceId),
-            updatedAt: new Date().toISOString(),
-          }
+        ? (() => {
+            const evidence = (dispute.evidence ?? []).filter((item) => item.id !== evidenceId);
+            return {
+              ...dispute,
+              evidence,
+              body: applyEvidenceToLetter(dispute.body, evidence),
+              updatedAt: new Date().toISOString(),
+            };
+          })()
         : dispute,
     ),
   }));

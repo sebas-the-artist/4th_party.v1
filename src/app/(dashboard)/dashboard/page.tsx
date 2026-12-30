@@ -31,7 +31,7 @@ export default async function DashboardPage({
           </h1>
           <p className="page-header__text">
             {setup.hasRun
-              ? "Red numbers are money still sitting with the apps. Tap one, send the letter, mark it recovered."
+              ? "Red numbers are money still sitting with the apps. Tap one, send the letter. Got paid? Set Status to Approved on the draft."
               : "Add a store, turn on an app, drop the payout CSV as soon as it exists. Do not wait a week."}
           </p>
         </div>

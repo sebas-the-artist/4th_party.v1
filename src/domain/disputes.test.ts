@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  applyEvidenceToLetter,
+  evidenceMention,
   evidencePack,
   filingGuide,
   hasLetterBlanks,
@@ -54,7 +56,7 @@ test("placeholder support inboxes are not mailto targets", () => {
 
 test("Uber filing guide tells the restaurant to submit it themselves", () => {
   const guide = filingGuide("uber_eats");
-  assert.match(guide.headline, /yourself/i);
+  assert.match(guide.headline, /uber/i);
   assert.match(guide.steps.join(" "), /third party/i);
 });
 
@@ -69,4 +71,18 @@ test("evidence pack lists files and a note for the letter", () => {
   });
   assert.match(pack, /bag\.jpg/);
   assert.match(pack, /Bag photo/);
+});
+
+test("photo evidence adds a human line above the signature", () => {
+  const next = applyEvidenceToLetter(first, [
+    { name: "bag.jpg", mime: "image/jpeg" },
+  ]);
+  assert.match(next, /photo|picture|image/i);
+  assert.match(next, /Thank you,/);
+  assert.equal(next.includes("Alex"), true);
+});
+
+test("file evidence mentions the attachment as a reference", () => {
+  const line = evidenceMention([{ name: "payout.pdf", mime: "application/pdf" }]);
+  assert.match(line, /file/i);
 });

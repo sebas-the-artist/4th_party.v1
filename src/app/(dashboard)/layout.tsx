@@ -21,11 +21,7 @@ export default async function DashboardLayout({
 
   return (
     <div className="app-shell">
-      <DashboardNav
-        accountSlot={<AccountMenu />}
-        storeChip={chip}
-        samplePreview={samplePreview}
-      />
+      <DashboardNav accountSlot={<AccountMenu />} storeChip={chip} />
       <div className="app-shell__content">
         <main className="app-shell__main">
           {samplePreview ? (

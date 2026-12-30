@@ -1,23 +1,26 @@
 "use client";
 
+import { useTransition } from "react";
 import {
   addDisputeEvidenceAction,
   removeDisputeEvidenceAction,
 } from "@/app/(dashboard)/dashboard/actions";
+import { KitchenWait } from "@/components/kitchen-wait";
 import { MAX_DISPUTE_EVIDENCE } from "@/domain/disputes";
 import type { Dispute } from "@/domain/types";
 
 export function DisputeEvidence({ dispute }: { dispute: Dispute }) {
   const files = dispute.evidence ?? [];
   const remaining = Math.max(MAX_DISPUTE_EVIDENCE - files.length, 0);
+  const [busy, start] = useTransition();
 
   return (
-    <section className="evidence-block">
+    <section className="evidence-block" id="extra-evidence">
+      <KitchenWait busy={busy} label="Tucking the photo in the ticket…" />
       <p className="metric-card__label">Extra evidence</p>
       <p className="page-header__text">
-        Bag photos, POS screenshots, the payout line — anything they might ask
-        for. Attach it here, then upload the same files in the platform ticket
-        from your restaurant email.
+        Photos or a payout screenshot. We add a line to the letter. You still
+        attach the files in their portal.
       </p>
       {files.length > 0 ? (
         <ul className="evidence-grid">
@@ -34,7 +37,13 @@ export function DisputeEvidence({ dispute }: { dispute: Dispute }) {
                 <a className="button button--ghost" href={item.dataUrl} download={item.name}>
                   Download
                 </a>
-                <form action={removeDisputeEvidenceAction}>
+                <form
+                  action={(formData) => {
+                    start(async () => {
+                      await removeDisputeEvidenceAction(formData);
+                    });
+                  }}
+                >
                   <input type="hidden" name="disputeId" value={dispute.id} />
                   <input type="hidden" name="evidenceId" value={item.id} />
                   <button className="button button--ghost" type="submit">
@@ -47,21 +56,31 @@ export function DisputeEvidence({ dispute }: { dispute: Dispute }) {
         </ul>
       ) : null}
       {remaining > 0 ? (
-        <form className="letter-form" action={addDisputeEvidenceAction}>
-          <input type="hidden" name="disputeId" value={dispute.id} />
-          <label>
-            Photos or PDFs
-            <input
-              name="files"
-              type="file"
-              accept="image/*,application/pdf"
-              multiple
-            />
-          </label>
-          <div className="ingest-form__footer">
-            <button className="button button--ghost" type="submit">
-              Add evidence
-            </button>
+        <form
+          className="letter-form"
+          action={(formData) => {
+            start(async () => {
+              await addDisputeEvidenceAction(formData);
+            });
+          }}
+        >
+          <div className="letter-stack">
+            <input type="hidden" name="disputeId" value={dispute.id} />
+            <div className="letter-field">
+              <label htmlFor="evidence-files">Photos or PDFs</label>
+              <input
+                id="evidence-files"
+                name="files"
+                type="file"
+                accept="image/*,application/pdf"
+                multiple
+              />
+            </div>
+            <div className="letter-actions">
+              <button className="button button--primary" type="submit">
+                Add more evidence
+              </button>
+            </div>
           </div>
         </form>
       ) : (

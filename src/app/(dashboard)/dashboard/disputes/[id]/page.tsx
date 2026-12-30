@@ -33,8 +33,7 @@ export default async function DisputeDetailPage({
           <p className="page-header__kicker">Dispute draft</p>
           <h1 className="page-header__title">{dispute.subject || "Edit letter"}</h1>
           <p className="page-header__text">
-            We write the letter. You file it from the restaurant login. Uber
-            and DoorDash only see the store — never Dishpute.
+            We draft it. You send it from the store login. They never see us.
           </p>
         </div>
         <DisputeBadge status={dispute.status} />
@@ -54,7 +53,10 @@ export default async function DisputeDetailPage({
         dispute={dispute}
         contact={workspace.contact}
         businessName={detail.location?.name ?? "Good Burger"}
-        canResolve={detail.match.status !== "matched"}
+        match={detail.match}
+        pos={detail.pos}
+        delivery={detail.delivery}
+        location={detail.location}
       />
     </section>
   );

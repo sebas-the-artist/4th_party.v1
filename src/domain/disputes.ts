@@ -38,12 +38,68 @@ export function evidencePack(input: {
   }
   return [
     "",
-    "Also attach from your phone or computer:",
+    "Attached on my end:",
     ...names,
-    note ? `Note: ${note}` : "",
+    note ? note : "",
   ]
     .filter((line) => line !== "")
     .join("\n");
+}
+
+const EVIDENCE_MARK = "— extra from our side —";
+const PHOTO_LINES = [
+  "I have photo proof of it getting sent — please see the image below.",
+  "We've got a picture of it leaving the window. I stuck it under this note.",
+  "There's a photo below if it helps to see it going out.",
+];
+const FILE_LINES = [
+  "Use the file below as a reference for what I'm seeing on my end.",
+  "I'm attaching a file from our side so you can match the same line.",
+  "There's a file under this note if you want to compare it with yours.",
+];
+const MIXED_LINES = [
+  "I attached a photo and a file below so you can see what we're seeing.",
+  "Photo plus a file from our side are under this note, in case that's useful.",
+];
+
+function pickLine(lines: string[], seed: string): string {
+  let n = 0;
+  for (let i = 0; i < seed.length; i += 1) {
+    n = (n + seed.charCodeAt(i)) % 997;
+  }
+  return lines[n % lines.length] ?? lines[0] ?? "";
+}
+
+export function evidenceMention(evidence: Array<{ name: string; mime: string }>): string {
+  if (!evidence.length) {
+    return "";
+  }
+  const seed = evidence.map((item) => item.name).join("|");
+  const photos = evidence.filter((item) => item.mime.startsWith("image/"));
+  const files = evidence.filter((item) => !item.mime.startsWith("image/"));
+  if (photos.length && files.length) {
+    return pickLine(MIXED_LINES, seed);
+  }
+  if (photos.length) {
+    return pickLine(PHOTO_LINES, seed);
+  }
+  return pickLine(FILE_LINES, seed);
+}
+
+export function applyEvidenceToLetter(
+  body: string,
+  evidence: Array<{ name: string; mime: string }>,
+): string {
+  const signed = body.match(SIGNATURE_MARK)?.[0]?.trim() ?? "";
+  const core = stripSignature(body)
+    .replace(new RegExp(`\\n*${EVIDENCE_MARK}\\n[\\s\\S]*$`), "")
+    .trimEnd();
+  const mention = evidenceMention(evidence);
+  if (!mention) {
+    return signed ? `${core}\n\n${signed}` : core;
+  }
+  const block = `${EVIDENCE_MARK}\n${mention}`;
+  return signed ? `${core}\n\n${block}\n\n${signed}` : `${core}\n\n${block}`;
 }
 
 function contactLine(value: string | undefined, fallback: string): string {
@@ -138,51 +194,51 @@ export type FilingGuide = {
 export function filingGuide(platform: MatchRecord["platform"]): FilingGuide {
   if (platform === "uber_eats") {
     return {
-      headline: "File this yourself in Uber. Do not let anyone else submit it.",
+      headline: "File this in Uber yourself.",
       portalLabel: "Open Uber Restaurant Manager",
       portalUrl: "https://restaurant.uber.com",
       steps: [
-        "Log in as the restaurant — the same account that gets the payout.",
-        "Find this order ID under Orders.",
-        "Use Help / get support on that order. Uber will not honor a third party chasing the money.",
-        "Paste this letter from your restaurant email. Attach bag photos, POS screenshots, or the payout line if you have them.",
+        "Log in as the restaurant.",
+        "Find this order under Orders.",
+        "Help → support on that order. Uber will not honor a third party.",
+        "Paste this letter. Attach a photo if you have one.",
       ],
     };
   }
   if (platform === "grubhub") {
     return {
-      headline: "Paste this in Grubhub Restaurant Hub, from the store login.",
+      headline: "File this in Grubhub Hub.",
       portalLabel: "Open Grubhub Restaurant Hub",
       portalUrl: "https://restaurant-hub.grubhub.com",
       steps: [
         "Log in as the restaurant.",
-        "Open the order or the payout / adjustments screen.",
+        "Open the order or payouts.",
         "Start a support request on that line.",
-        "Paste this letter from your restaurant email. Attach photos or screenshots if you have them. Mail is a backup if Hub has no ticket.",
+        "Paste this letter. Attach a photo if you have one.",
       ],
     };
   }
   if (platform === "bank") {
     return {
-      headline: "This is a deposit mismatch. Ask the processor, not DoorDash or Uber.",
+      headline: "Ask the processor, not DoorDash or Uber.",
       portalLabel: "Open your bank or processor",
       portalUrl: "",
       steps: [
         "Match the batch ID and amount to the deposit.",
-        "If the bank already posted a credit, stop — do not double-file with the app.",
-        "If the deposit never landed, send this to your processor with the payout batch ID.",
+        "If a credit already posted, stop. Don’t double-file.",
+        "If it never landed, send this with the payout batch ID.",
       ],
     };
   }
   return {
-    headline: "File this in DoorDash Merchant, from the store login.",
+    headline: "File this in DoorDash Merchant.",
     portalLabel: "Open DoorDash Merchant",
     portalUrl: "https://merchant.doordash.com",
     steps: [
       "Log in as the restaurant.",
-      "Open Payments / error charges for this payout.",
-      "Send it from your restaurant email.",
-      "Paste this letter. Attach bag photos, POS screenshots, or the payout line if you have them.",
+      "Open Payments / error charges.",
+      "Send it from the restaurant email.",
+      "Paste this letter. Attach a photo if you have one.",
     ],
   };
 }
@@ -245,65 +301,39 @@ function story(input: {
   const ticket = input.ticketId;
   const orderId = input.delivery?.orderId ?? "this order";
   const reason = input.delivery?.adjustmentReason?.trim();
-  const reasonBit = reason ? ` Payout note: “${reason}.”` : "";
+  const reasonBit = reason ? ` The payout note says “${reason}.”` : "";
 
   if (input.match.status === "unpaid_cancellation") {
     if (!input.pos) {
-      return [
-        `${input.platform} order ${orderId} was marked canceled or undelivered.${reasonBit}`,
-        `If a marketplace courier took the food, transport is not the restaurant’s liability.`,
-        `This line should have paid ${expected}. It paid ${received}. ${amount} is still owed.`,
-        `Please reverse the deduction per merchant transport policy, or send the proof that the restaurant caused a never-arrived.`,
-      ].join(" ");
+      return `Could you take a look at ${input.platform} order ${orderId}? It shows as canceled on the payout.${reasonBit} We expected ${expected} and the line paid ${received} (${amount} short). I only have the payout in front of me — if a courier had the food, I don't think that's on us, but I'll stand down if you have something that shows we caused a never-arrived.`;
     }
-    return [
-      `POS ticket ${ticket} was completed and the food was prepared.`,
-      `${input.platform} later marked ${orderId} as canceled.${reasonBit}`,
-      `Expected payment ${expected}. Payout paid ${received}. Please reverse the ${amount} take, or pay the completed ticket.`,
-    ].join(" ");
+    return `Ticket ${ticket} was completed on our POS, so we made the food. ${input.platform} later marked ${orderId} canceled.${reasonBit} Expected ${expected}, payout shows ${received}. Could you take another look at the ${amount}? Happy to be wrong if that ticket shouldn't have been completed.`;
   }
 
   if (input.match.status === "fee_error") {
-    return [
-      `Commission on ${orderId} does not match the contracted rate.${reasonBit}`,
-      `Expected net ${expected}. Received ${received}. Please reverse the ${amount} fee error.`,
-    ].join(" ");
+    return `Commission on ${orderId} doesn't match what we have on file.${reasonBit} Net should've been ${expected}; we got ${received} (${amount} off). Could you check the rate on that line? I might be reading it wrong.`;
   }
 
   if (input.match.status === "short_pay") {
-    return [
-      `${input.platform} underpaid ${orderId}.${reasonBit}`,
-      `Expected net ${expected} after marketplace commission. Received ${received}.`,
-      `Please reverse the ${amount} shortfall, or show the adjustment that explains it.`,
-    ].join(" ");
+    return `${input.platform} looks short on ${orderId}.${reasonBit} We expected ${expected} after commission and received ${received}. If there's an adjustment I'm missing, a pointer would help. Otherwise, could you look at the ${amount}?`;
   }
 
   if (input.match.status === "unmatched_refund") {
     const missingItem = /missing item|didn't receive all|incomplete order/i.test(reason ?? "");
-    if (!input.pos) {
-      return [
-        `${input.platform} posted ${missingItem ? "a missing-item clawback" : "a refund / error charge"} on ${orderId}.${reasonBit}`,
-        `Expected ${expected}. This line paid ${received}. Restore ${amount}.`,
-        missingItem
-          ? `If this is a missing-item claim, reverse the take unless you have item-level proof. A customer note is not enough.`
-          : `Please send the authorization that supports this clawback, or restore the funds.`,
-      ].join(" ");
+    if (missingItem) {
+      return `There's a missing-item take on ${orderId}.${reasonBit} Expected ${expected}, this line paid ${received}. I don't have item-level proof it left incomplete — if you do, I'll drop it. If not, could ${amount} come back?`;
     }
-    return [
-      `A ${missingItem ? "missing-item clawback" : "refund / error charge"} hit ${orderId}, but POS ticket ${ticket} is still completed.${reasonBit}`,
-      `Expected ${expected}. Received ${received}. Please restore ${amount}, or provide the matching refund authorization.`,
-    ].join(" ");
+    if (!input.pos) {
+      return `${input.platform} posted a refund or error charge on ${orderId}.${reasonBit} Expected ${expected}, paid ${received}. Could you share what authorized that, or put ${amount} back if it was in error?`;
+    }
+    return `A refund or error charge hit ${orderId}, but ticket ${ticket} is still completed on our side.${reasonBit} Expected ${expected}, received ${received}. If you've got the auth for that take, I'll take it. If not, could you look at restoring ${amount}?`;
   }
 
   if (input.match.status === "deposit_short") {
-    return [
-      `The payout batch expected ${expected} to land in the restaurant account.`,
-      `The bank deposit received was ${received}.`,
-      `Please confirm the missing ${amount} transfer or the offsetting adjustment.`,
-    ].join(" ");
+    return `The payout said ${expected} should hit the account. The deposit we see is ${received}. Could you confirm if ${amount} is still coming, or if there's an offset I'm not seeing?`;
   }
 
-  return `Expected ${expected}, received ${received}. Please review this line and issue any amount still due.`;
+  return `We expected ${expected} and received ${received}. Could you take a look when you have a minute? I may be missing a line.`;
 }
 
 export function buildDisputeText(input: {
@@ -343,20 +373,20 @@ export function buildDisputeText(input: {
     input.delivery?.adjustmentReason
       ? `- Reported adjustment: ${input.delivery.adjustmentReason}`
       : null,
-    `- Disputed amount ${amount} from payout records${ticketId !== "n/a" ? ", POS, and bank where provided" : ""}`,
+    `- About ${amount} on the payout`,
   ].filter((line): line is string => Boolean(line));
 
-  const portal =
+  const ask =
     platformKey === "bank"
-      ? "If your bank already shows a matching credit, please include that confirmation."
-      : `If ${platform} has an in-portal dispute for this transaction, please file there first. This letter is the saved evidence package and can be used as an escalation.`;
+      ? "If a matching credit already posted, you can ignore this — I don't want to double-file."
+      : `If it's easier to handle this in the ${platform} portal, that's perfect. I just wanted the order ID and numbers in one place.`;
 
   return [
-    `Subject: Dispute request — ${kind} — ${platform} order ${orderId}`,
+    `Subject: Quick look — ${kind.toLowerCase()} on ${platform} order ${orderId}`,
     "",
-    `Hello ${deskName(platformKey)},`,
+    `Hi ${deskName(platformKey)},`,
     "",
-    `I am requesting a review of ${/^[aeiou]/i.test(kind) ? "an" : "a"} ${kind.toLowerCase()} for ${amount} on the order below.`,
+    `Could someone take a look at this when you get a chance? It's ${amount} on order ${orderId}.`,
     "",
     ...facts,
     "",
@@ -368,18 +398,15 @@ export function buildDisputeText(input: {
       ticketId,
     }),
     "",
-    portal,
+    ask,
     "",
-    `Discrepancy type: ${kind}`,
-    `Disputed amount: ${amount}`,
-    `POS ticket: ${ticketId}`,
-    `Marketplace order: ${orderId}`,
-    "",
-    "Evidence on file:",
+    evidence.length ? "What I have on my side:" : null,
     ...evidence,
     "",
     signatureBlock(input.contact ?? { name: "", title: "", phone: "", email: "" }, storeName),
-  ].join("\n");
+  ]
+    .filter((line): line is string => line !== null)
+    .join("\n");
 }
 
 export function disputeSubject(body: string): string {

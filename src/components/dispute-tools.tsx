@@ -44,7 +44,7 @@ export function DisputeTools({
   }
 
   return (
-    <div className="ingest-form__footer">
+    <div className="letter-actions">
       <CopyDispute matchId={matchId} body={body} blocked={blocked} />
       {blocked || !mailto ? (
         <button className="button button--ghost" type="button" disabled title={!mailto ? "File in the platform portal first" : undefined}>

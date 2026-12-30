@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { resolveMatchAction } from "@/app/(dashboard)/dashboard/actions";
 import { DisputeTools } from "@/components/dispute-tools";
 import { FilingGuide } from "@/components/filing-guide";
 import { StatusBadge } from "@/components/status-badge";
@@ -114,20 +113,9 @@ export default async function MatchDetailPage({
                 <Link className="button button--ghost" href={`/dashboard/disputes/${dispute.id}`}>
                   Edit draft
                 </Link>
-                <form action={resolveMatchAction}>
-                  <input type="hidden" name="matchId" value={match.id} />
-                  <input type="hidden" name="outcome" value="approved" />
-                  <button className="button button--primary" type="submit">
-                    I think the cash came back
-                  </button>
-                </form>
-                <form action={resolveMatchAction}>
-                  <input type="hidden" name="matchId" value={match.id} />
-                  <input type="hidden" name="outcome" value="denied" />
-                  <button className="button button--ghost" type="submit">
-                    Refund denied
-                  </button>
-                </form>
+                <Link className="button button--primary" href={`/dashboard/disputes/${dispute.id}#extra-evidence`}>
+                  Add more evidence
+                </Link>
               </div>
             </>
           ) : null}
